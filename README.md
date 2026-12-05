@@ -1,30 +1,38 @@
 # Orchard
 
-A native Android demo of a catalog renderer. Jetpack Compose draws a JSON spec. The spec may only use `Stack`, `Text`, `Image`, `Button`, and `List`.
+Two clients for the same catalog idea. A screen is a JSON spec. The client only knows the primitives. It does not know about a fruit stand, a save row, or an order slip.
 
-The phone does not know about a fruit stand, a save row, or an order slip. Those are four specs in `app/src/main/assets/specs`.
+## Android
 
-## What to read
+Jetpack Compose. Catalog version 3. Primitives: `Stack`, `Text`, `Image`, `Button`, and `List`.
+
+The four specs are in `app/src/main/assets/specs`. Fruit photos are in `app/src/main/assets/fruits`.
 
 | File | Role |
 |---|---|
-| `CatalogRenderer.kt` | The switch. Unknown types render nothing. |
-| `StageViewModel.kt` | Action handlers and the mock backend. |
-| `Spec.kt` | Flat spec: `root`, `elements`, `on.press`. |
-| `assets/specs` | The layouts. |
+| `app/src/main/java/dev/catalog/orchard/CatalogRenderer.kt` | The switch. Unknown types render nothing. |
+| `app/src/main/java/dev/catalog/orchard/StageViewModel.kt` | Action handlers and the mock backend. |
+| `app/src/main/java/dev/catalog/orchard/Spec.kt` | Flat spec: `root`, `elements`, `on.press`. |
 
-## Actions
+Open this folder in Android Studio and run `app`. minSdk 26. `gradlew` and the wrapper jar are in the repo.
 
-`selectFruit`, `changeQty`, and `setState` only write local state. `saveItem` and `placeOrder` write local state first, then wait 700ms on a mock. "Fail next request" rejects that mock and the handler rolls the optimistic write back. A second tap while one is in flight ignores the stale response.
+`selectFruit`, `changeQty`, and `setState` only write local state. `saveItem` and `placeOrder` write local state first, then wait 700ms on a mock. "Fail next request" rejects that mock and the handler rolls the optimistic write back.
 
-## Open it
+The Android app is still those four screens. It has not been ported to catalog 4.
 
-Open this folder in Android Studio and run `app` on a device or emulator. Catalog version is 3. minSdk 26.
+## Web
 
-## Later examples
+The rest of the work is in this repo, not a trimmed preview folder. Catalog version 4. The host is `src/components/orchard.tsx`. Specs and the in-process `CatalogServer` are under `src/catalog`.
 
-The Android app is unchanged. It is still those four screens, catalog 3.
+```
+npm install
+npm run dev
+```
 
-`preview/` is the reference host that came after. It is TypeScript, not another Android module. Page loads go through an in-process class, `CatalogServer.request`, with `{ catalog, page, args?, keepState? }`. That class is not an HTTP server. The Android renderer has not been ported to catalog 4, Field, themes, or page navigation.
+The dev server listens on port 8080.
 
-See [preview/README.md](preview/README.md).
+`CatalogServer.request` takes `{ catalog, page, args?, keepState? }`. It is a class in the app, not an HTTP server. `args` are copied only onto keys the page already has. `keepState: true` returns the spec and `state: null`, so a flow keeps the bag it already has. Back and local edits do not call it.
+
+Primitives: `Stack`, `Text`, `Image`, `Button`, `List`, and `Field`. The original four screens are still catalog 3 JSON in `src/catalog/specs`. The later ten are built in `src/catalog/scale.ts`.
+
+Themes are CSS tokens on a Stack (`paper`, `night`, `leaf`), not new widgets.
