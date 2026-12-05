@@ -1,0 +1,216 @@
+package dev.catalog.orchard
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import coil.compose.rememberAsyncImagePainter
+
+private val CardShape = RoundedCornerShape(20.dp)
+private val ThumbShape = RoundedCornerShape(12.dp)
+
+@Composable
+fun CatalogRenderer(
+    spec: Spec,
+    scope: Jv,
+    onPress: (List<ActionCall>, Jv) -> Unit,
+) {
+    Node(spec, spec.root, scope, onPress, emptySet())
+}
+
+@Composable
+private fun Node(
+    spec: Spec,
+    id: String,
+    scope: Jv,
+    onPress: (List<ActionCall>, Jv) -> Unit,
+    seen: Set<String>,
+) {
+    if (id in seen) return
+    val element = spec.elements[id] ?: return
+    val nextSeen = seen + id
+    when (element.type) {
+        "Stack" -> StackView(element, spec, scope, onPress, nextSeen)
+        "Text" -> TextView(element, scope)
+        "Image" -> ImageView(element, scope)
+        "Button" -> ButtonView(element, scope, onPress)
+        "List" -> ListView(element, spec, scope, onPress, nextSeen)
+    }
+}
+
+@Composable
+private fun StackView(
+    element: ElementNode,
+    spec: Spec,
+    scope: Jv,
+    onPress: (List<ActionCall>, Jv) -> Unit,
+    seen: Set<String>,
+) {
+    val horizontal = prop(element, "direction", scope).str() == "horizontal"
+    val gap = when (prop(element, "gap", scope).str()) {
+        "sm" -> 8.dp
+        "lg" -> 24.dp
+        else -> 16.dp
+    }
+    val centered = prop(element, "align", scope).str() == "center"
+    val style = prop(element, "style", scope).str()
+    val grow = prop(element, "grow", scope).bool() == true
+    val selected = style == "selected"
+    val plain = style == "plain"
+    val modifier = Modifier
+        .then(if (grow) Modifier.weight(1f) else Modifier.fillMaxWidth())
+        .then(if (selected || plain) Modifier.clip(CardShape).padding(8.dp) else Modifier)
+    val children = @Composable {
+        element.children.forEach { child ->
+            Node(spec, child, scope, onPress, seen)
+        }
+    }
+    if (element.press.isEmpty()) {
+        if (horizontal) {
+            Row(
+                modifier = modifier,
+                horizontalArrangement = Arrangement.spacedBy(gap),
+                verticalAlignment = if (centered) Alignment.CenterVertically else Alignment.Top,
+            ) { children() }
+        } else {
+            Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+        }
+    } else {
+        Button(
+            onClick = { onPress(element.press, scope) },
+            modifier = modifier,
+            shape = CardShape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (selected) OrchardTheme.accentSoft else OrchardTheme.surface,
+                contentColor = OrchardTheme.ink,
+            ),
+        ) {
+            if (horizontal) {
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { children() }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TextView(element: ElementNode, scope: Jv) {
+    val value = resolveValue(element.props.v["text"] ?: Jv.Nil, scope).text()
+    if (value.isEmpty()) return
+    val style = prop(element, "style", scope).str()
+    val grow = prop(element, "grow", scope).bool() == true
+    val textStyle = when (style) {
+        "title" -> OrchardTheme.title
+        "caption" -> OrchardTheme.caption
+        "price" -> OrchardTheme.price
+        else -> OrchardTheme.body
+    }
+    Text(
+        text = value,
+        style = textStyle,
+        color = when (style) {
+            "caption" -> OrchardTheme.muted
+            "price" -> OrchardTheme.leaf
+            else -> OrchardTheme.ink
+        },
+        maxLines = if (grow) 1 else Int.MAX_VALUE,
+        overflow = TextOverflow.Ellipsis,
+        modifier = if (grow) Modifier.weight(1f) else Modifier,
+    )
+}
+
+@Composable
+private fun ImageView(element: ElementNode, scope: Jv) {
+    val key = prop(element, "image", scope).str().orEmpty()
+    val frame = prop(element, "frame", scope).str()
+    val modifier = when (frame) {
+        "hero" -> Modifier.fillMaxWidth().height(220.dp).clip(CardShape)
+        "thumb" -> Modifier.size(64.dp).clip(ThumbShape)
+        else -> Modifier.fillMaxWidth().height(112.dp).clip(ThumbShape)
+    }
+    if (key.isEmpty()) {
+        Spacer(modifier)
+        return
+    }
+    Image(
+        painter = rememberAsyncImagePainter("file:///android_asset/fruits/$key.jpg"),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun ButtonView(
+    element: ElementNode,
+    scope: Jv,
+    onPress: (List<ActionCall>, Jv) -> Unit,
+) {
+    val label = prop(element, "label", scope).text()
+    val quiet = prop(element, "style", scope).str() == "quiet"
+    val enabledValue = element.props.v["enabled"]
+    val enabled = if (enabledValue == null) true else resolveValue(enabledValue, scope).bool() != false
+    Button(
+        onClick = { onPress(element.press, scope) },
+        enabled = enabled && element.press.isNotEmpty(),
+        shape = RoundedCornerShape(50),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = if (quiet) OrchardTheme.leafSoft else OrchardTheme.accent,
+            contentColor = if (quiet) OrchardTheme.leaf else OrchardTheme.accentInk,
+        ),
+        modifier = if (label.length <= 2) Modifier.width(44.dp) else Modifier,
+    ) {
+        Text(label)
+    }
+}
+
+@Composable
+private fun ListView(
+    element: ElementNode,
+    spec: Spec,
+    scope: Jv,
+    onPress: (List<ActionCall>, Jv) -> Unit,
+    seen: Set<String>,
+) {
+    val horizontal = prop(element, "direction", scope).str() == "horizontal"
+    val rows = resolveValue(element.props.v["data"] ?: Jv.Nil, scope).arr().orEmpty()
+    val template = element.children.firstOrNull() ?: return
+    if (horizontal) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            rows.forEach { row ->
+                Column(Modifier.width(144.dp)) {
+                    Node(spec, template, row, onPress, seen)
+                }
+            }
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
+            rows.forEach { row ->
+                Node(spec, template, row, onPress, seen)
+            }
+        }
+    }
+}
