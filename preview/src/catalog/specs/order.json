@@ -1,0 +1,65 @@
+{
+  "catalogVersion": 3,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": { "direction": "vertical", "gap": "md" },
+      "children": ["kicker", "title", "lines", "total", "note", "place"]
+    },
+    "kicker": { "type": "Text", "props": { "text": "Slip", "style": "caption" } },
+    "title": { "type": "Text", "props": { "text": "This basket", "style": "title" } },
+    "lines": {
+      "type": "List",
+      "props": { "direction": "vertical", "data": { "$state": "/lines" } },
+      "children": ["line"]
+    },
+    "line": {
+      "type": "Stack",
+      "props": { "direction": "horizontal", "gap": "sm", "align": "center" },
+      "children": ["lineName", "qty", "linePrice"]
+    },
+    "lineName": {
+      "type": "Text",
+      "props": { "text": { "$state": "/name" }, "style": "body", "grow": true }
+    },
+    "qty": {
+      "type": "Stack",
+      "props": { "direction": "horizontal", "gap": "sm", "align": "center" },
+      "children": ["minus", "qtyLabel", "plus"]
+    },
+    "minus": {
+      "type": "Button",
+      "props": { "label": "–", "style": "quiet" },
+      "on": {
+        "press": {
+          "action": "changeQty",
+          "params": { "id": { "$state": "/id" }, "name": { "$state": "/name" }, "delta": -1 }
+        }
+      }
+    },
+    "qtyLabel": { "type": "Text", "props": { "text": { "$state": "/qty" }, "style": "body" } },
+    "plus": {
+      "type": "Button",
+      "props": { "label": "+", "style": "quiet" },
+      "on": {
+        "press": {
+          "action": "changeQty",
+          "params": { "id": { "$state": "/id" }, "name": { "$state": "/name" }, "delta": 1 }
+        }
+      }
+    },
+    "linePrice": { "type": "Text", "props": { "text": { "$state": "/linePrice" }, "style": "price" } },
+    "total": { "type": "Text", "props": { "text": { "$state": "/totalLabel" }, "style": "title" } },
+    "note": { "type": "Text", "props": { "text": { "$state": "/note" }, "style": "caption" } },
+    "place": {
+      "type": "Button",
+      "props": {
+        "label": { "$state": "/placeLabel" },
+        "style": "primary",
+        "enabled": { "$state": "/canSubmit" }
+      },
+      "on": { "press": { "action": "placeOrder", "params": {} } }
+    }
+  }
+}

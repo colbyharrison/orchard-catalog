@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "id": "fig",
+      "name": "Black fig",
+      "image": "fig",
+      "saved": false,
+      "canSave": true,
+      "saveLabel": "Save",
+      "note": "On the counter"
+    },
+    {
+      "id": "pear",
+      "name": "Bosc pear",
+      "image": "pear",
+      "saved": false,
+      "canSave": true,
+      "saveLabel": "Save",
+      "note": "On the counter"
+    },
+    {
+      "id": "persimmon",
+      "name": "Persimmon",
+      "image": "persimmon",
+      "saved": false,
+      "canSave": true,
+      "saveLabel": "Save",
+      "note": "On the counter"
+    },
+    {
+      "id": "orange",
+      "name": "Blood orange",
+      "image": "orange",
+      "saved": false,
+      "canSave": true,
+      "saveLabel": "Save",
+      "note": "On the counter"
+    }
+  ]
+}
