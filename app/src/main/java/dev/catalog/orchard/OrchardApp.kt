@@ -20,24 +20,21 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 object OrchardTheme {
-    val bg = Color(0xFFF3ECDF)
-    val surface = Color(0xFFFFFAF3)
-    val ink = Color(0xFF241C16)
-    val muted = Color(0xFF7A6D60)
-    val line = Color(0xFFE4D8C8)
-    val accent = Color(0xFFD4532B)
-    val accentInk = Color(0xFFFFFAF3)
-    val accentSoft = Color(0xFFFFE8DF)
-    val leaf = Color(0xFF355E45)
-    val leafSoft = Color(0xFFE5EFE8)
+    val bg = PaperPalette.bg
+    val surface = PaperPalette.surface
+    val ink = PaperPalette.ink
+    val muted = PaperPalette.muted
+    val line = PaperPalette.line
+    val accent = PaperPalette.accent
+    val leaf = PaperPalette.leaf
     val title = TextStyle(fontSize = 32.sp, fontWeight = FontWeight.SemiBold, lineHeight = 36.sp)
     val body = TextStyle(fontSize = 16.sp, lineHeight = 22.sp)
     val caption = TextStyle(fontSize = 14.sp, lineHeight = 18.sp)
@@ -47,6 +44,10 @@ object OrchardTheme {
 @Composable
 fun OrchardApp(model: StageViewModel = viewModel()) {
     val scenario = model.scenarios.first { it.id == model.scenarioId }
+    val top = model.frames.lastOrNull()
+    val skipped = top?.let { unknownTypes(it.spec) }.orEmpty()
+    val request = model.inflight ?: model.finished?.request
+    val pageId = model.inflight?.page ?: top?.page ?: scenario.start
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -55,19 +56,24 @@ fun OrchardApp(model: StageViewModel = viewModel()) {
             .padding(horizontal = 20.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text("Catalog 3", color = OrchardTheme.leaf, style = OrchardTheme.caption)
+        Text("Catalog $CLIENT_CATALOG", color = OrchardTheme.leaf, style = OrchardTheme.caption)
         Text("Orchard", color = OrchardTheme.ink, style = OrchardTheme.title)
         Text(
-            "Same specs as the preview. The phone below is Jetpack Compose. The log is the host.",
+            "The request names the catalog this client speaks, the page, and the arguments that page fills in. keepState means the host already has the data.",
             color = OrchardTheme.muted,
             style = OrchardTheme.body,
         )
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            model.scenarios.forEach { item ->
+            model.scenarios.forEachIndexed { index, item ->
                 val selected = item.id == model.scenarioId
+                val showGroup = index == 0 || model.scenarios[index - 1].group != item.group
+                if (showGroup) {
+                    Text(item.group, color = OrchardTheme.muted, style = OrchardTheme.caption)
+                }
                 Button(
                     onClick = { model.show(item.id) },
                     shape = RoundedCornerShape(16.dp),
@@ -92,10 +98,81 @@ fun OrchardApp(model: StageViewModel = viewModel()) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(scenario.summary, color = OrchardTheme.muted, style = OrchardTheme.body, modifier = Modifier.weight(1f))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(scenario.summary, color = OrchardTheme.muted, style = OrchardTheme.body)
+                    Text(
+                        "catalog $CLIENT_CATALOG · page $pageId",
+                        color = OrchardTheme.ink,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 12.sp,
+                    )
+                    if (skipped.isNotEmpty()) {
+                        Text("Skipped primitive: ${skipped.joinToString(", ")}", color = OrchardTheme.accent, style = OrchardTheme.caption)
+                    }
+                    if (model.frames.isNotEmpty()) {
+                        Text(model.frames.joinToString(" / ") { it.page }, color = OrchardTheme.muted, style = OrchardTheme.caption)
+                    }
+                }
                 TextButton(onClick = { model.reset() }) { Text("Reset", color = OrchardTheme.leaf) }
             }
-            CatalogRenderer(spec = model.spec, scope = model.state, onPress = model::press)
+            if (top != null) {
+                CatalogRenderer(
+                    spec = top.spec,
+                    scope = top.state,
+                    onPress = { calls, scope -> model.press(top.id, calls, scope) },
+                    onChange = { calls, scope, input -> model.change(top.id, calls, scope, input) },
+                )
+            } else {
+                Text(
+                    if (model.inflight == null && model.finished?.ok == false) "The server did not return a spec." else "Waiting for the spec.",
+                    color = OrchardTheme.muted,
+                    style = OrchardTheme.body,
+                )
+            }
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(1.dp, OrchardTheme.line, RoundedCornerShape(20.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text("server.request", color = OrchardTheme.ink, fontWeight = FontWeight.Medium)
+            Text(
+                "Arguments are copied only onto fields the page already has. keepState returns a spec and no state.",
+                color = OrchardTheme.muted,
+                style = OrchardTheme.caption,
+            )
+            if (request == null) {
+                Text("Nothing has been asked yet.", color = OrchardTheme.muted, style = OrchardTheme.body)
+            } else {
+                Text("Request", color = OrchardTheme.muted, style = OrchardTheme.caption)
+                Text(
+                    request.toJv().pretty(),
+                    color = OrchardTheme.ink,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                )
+                val waiting = model.inflight != null
+                val failed = !waiting && model.finished?.ok == false
+                Text(
+                    when {
+                        waiting -> "Waiting"
+                        failed -> "Error"
+                        else -> "Response · spec catalog ${model.finished?.catalog ?: ""}"
+                    },
+                    color = if (failed) OrchardTheme.accent else OrchardTheme.leaf,
+                    style = OrchardTheme.caption,
+                )
+                Text(
+                    if (waiting) "…" else model.finished?.body.orEmpty(),
+                    color = OrchardTheme.ink,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                )
+            }
         }
         Column(
             modifier = Modifier
@@ -110,7 +187,11 @@ fun OrchardApp(model: StageViewModel = viewModel()) {
                 Text("Fail next request", style = OrchardTheme.caption)
             }
             if (model.log.isEmpty()) {
-                Text("Taps land here. Local lines finish at once. Backend lines wait on the mock.", color = OrchardTheme.muted, style = OrchardTheme.body)
+                Text(
+                    "A page load asks the server class. A quantity change does not. Back uses the spec already on the stack.",
+                    color = OrchardTheme.muted,
+                    style = OrchardTheme.body,
+                )
             } else {
                 model.log.forEach { entry ->
                     val color = when {
@@ -118,7 +199,7 @@ fun OrchardApp(model: StageViewModel = viewModel()) {
                         entry.kind == "backend" -> OrchardTheme.accent
                         else -> OrchardTheme.ink
                     }
-                    Text("${if (entry.kind == "backend") "Backend" else "Local"} · ${entry.title}", color = color, style = OrchardTheme.body)
+                    Text("${if (entry.kind == "backend") "Server" else "Local"} · ${entry.title}", color = color, style = OrchardTheme.body)
                     Text(entry.detail, color = OrchardTheme.muted, style = OrchardTheme.caption)
                 }
             }

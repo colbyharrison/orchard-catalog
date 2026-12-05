@@ -1,6 +1,7 @@
 package dev.catalog.orchard
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,8 +16,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,8 +37,9 @@ fun CatalogRenderer(
     spec: Spec,
     scope: Jv,
     onPress: (List<ActionCall>, Jv) -> Unit,
+    onChange: (List<ActionCall>, Jv, String) -> Unit,
 ) {
-    Node(spec, spec.root, scope, onPress, emptySet())
+    Node(spec, spec.root, scope, onPress, onChange, emptySet())
 }
 
 @Composable
@@ -43,18 +48,26 @@ private fun Node(
     id: String,
     scope: Jv,
     onPress: (List<ActionCall>, Jv) -> Unit,
+    onChange: (List<ActionCall>, Jv, String) -> Unit,
     seen: Set<String>,
 ) {
     if (id in seen) return
     val element = spec.elements[id] ?: return
+    if (!shown(element, scope)) return
     val nextSeen = seen + id
     when (element.type) {
-        "Stack" -> StackView(element, spec, scope, onPress, nextSeen)
+        "Stack" -> StackView(element, spec, scope, onPress, onChange, nextSeen)
         "Text" -> TextView(element, scope)
         "Image" -> ImageView(element, scope)
         "Button" -> ButtonView(element, scope, onPress)
-        "List" -> ListView(element, spec, scope, onPress, nextSeen)
+        "Field" -> FieldView(element, scope, onChange)
+        "List" -> ListView(element, spec, scope, onPress, onChange, nextSeen)
     }
+}
+
+private fun shown(element: ElementNode, scope: Jv): Boolean {
+    if (!element.props.v.containsKey("visible")) return true
+    return resolveValue(element.props.v.getValue("visible"), scope).bool() ?: true
 }
 
 @Composable
@@ -63,51 +76,66 @@ private fun StackView(
     spec: Spec,
     scope: Jv,
     onPress: (List<ActionCall>, Jv) -> Unit,
+    onChange: (List<ActionCall>, Jv, String) -> Unit,
     seen: Set<String>,
 ) {
-    val horizontal = prop(element, "direction", scope).str() == "horizontal"
-    val gap = when (prop(element, "gap", scope).str()) {
-        "sm" -> 8.dp
-        "lg" -> 24.dp
-        else -> 16.dp
+    val theme = prop(element, "theme", scope).str()
+    val palette = when (theme) {
+        "paper" -> PaperPalette
+        "night" -> NightPalette
+        "leaf" -> LeafPalette
+        else -> LocalPalette.current
     }
-    val centered = prop(element, "align", scope).str() == "center"
-    val style = prop(element, "style", scope).str()
-    val grow = prop(element, "grow", scope).bool() == true
-    val selected = style == "selected"
-    val plain = style == "plain"
-    val modifier = Modifier
-        .then(if (grow) Modifier.weight(1f) else Modifier.fillMaxWidth())
-        .then(if (selected || plain) Modifier.clip(CardShape).padding(8.dp) else Modifier)
-    val children = @Composable {
-        element.children.forEach { child ->
-            Node(spec, child, scope, onPress, seen)
+    val themed = theme == "paper" || theme == "night" || theme == "leaf"
+    CompositionLocalProvider(LocalPalette provides palette) {
+        val horizontal = prop(element, "direction", scope).str() == "horizontal"
+        val gap = when (prop(element, "gap", scope).str()) {
+            "sm" -> 8.dp
+            "lg" -> 24.dp
+            else -> 16.dp
         }
-    }
-    if (element.press.isEmpty()) {
-        if (horizontal) {
-            Row(
-                modifier = modifier,
-                horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalAlignment = if (centered) Alignment.CenterVertically else Alignment.Top,
-            ) { children() }
-        } else {
-            Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+        val centered = prop(element, "align", scope).str() == "center"
+        val style = prop(element, "style", scope).str()
+        val grow = prop(element, "grow", scope).bool() == true
+        val selected = style == "selected"
+        val plain = style == "plain"
+        val modifier = Modifier
+            .then(if (grow) Modifier.weight(1f) else Modifier.fillMaxWidth())
+            .then(if (themed) Modifier.clip(CardShape).background(palette.bg).padding(12.dp) else Modifier)
+            .then(if (selected || plain) Modifier.clip(CardShape).padding(8.dp) else Modifier)
+        val children = @Composable {
+            element.children.forEach { child ->
+                Node(spec, child, scope, onPress, onChange, seen)
+            }
         }
-    } else {
-        Button(
-            onClick = { onPress(element.press, scope) },
-            modifier = modifier,
-            shape = CardShape,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = if (selected) OrchardTheme.accentSoft else OrchardTheme.surface,
-                contentColor = OrchardTheme.ink,
-            ),
-        ) {
+        if (element.press.isEmpty()) {
             if (horizontal) {
-                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { children() }
+                Row(
+                    modifier = modifier,
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                    verticalAlignment = if (centered) Alignment.CenterVertically else Alignment.Top,
+                ) { children() }
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+                Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+            }
+        } else {
+            Button(
+                onClick = { onPress(element.press, scope) },
+                modifier = modifier,
+                shape = CardShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (selected) palette.leafSoft else palette.surface,
+                    contentColor = palette.ink,
+                ),
+            ) {
+                if (horizontal) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                        verticalAlignment = if (centered) Alignment.CenterVertically else Alignment.Top,
+                    ) { children() }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+                }
             }
         }
     }
@@ -115,6 +143,7 @@ private fun StackView(
 
 @Composable
 private fun TextView(element: ElementNode, scope: Jv) {
+    val palette = LocalPalette.current
     val value = resolveValue(element.props.v["text"] ?: Jv.Nil, scope).text()
     if (value.isEmpty()) return
     val style = prop(element, "style", scope).str()
@@ -129,9 +158,9 @@ private fun TextView(element: ElementNode, scope: Jv) {
         text = value,
         style = textStyle,
         color = when (style) {
-            "caption" -> OrchardTheme.muted
-            "price" -> OrchardTheme.leaf
-            else -> OrchardTheme.ink
+            "caption" -> palette.muted
+            "price" -> palette.leaf
+            else -> palette.ink
         },
         maxLines = if (grow) 1 else Int.MAX_VALUE,
         overflow = TextOverflow.Ellipsis,
@@ -149,7 +178,7 @@ private fun ImageView(element: ElementNode, scope: Jv) {
         else -> Modifier.fillMaxWidth().height(112.dp).clip(ThumbShape)
     }
     if (key.isEmpty()) {
-        Spacer(modifier)
+        Spacer(modifier.background(LocalPalette.current.leafSoft))
         return
     }
     Image(
@@ -166,6 +195,7 @@ private fun ButtonView(
     scope: Jv,
     onPress: (List<ActionCall>, Jv) -> Unit,
 ) {
+    val palette = LocalPalette.current
     val label = prop(element, "label", scope).text()
     val quiet = prop(element, "style", scope).str() == "quiet"
     val enabledValue = element.props.v["enabled"]
@@ -175,8 +205,8 @@ private fun ButtonView(
         enabled = enabled && element.press.isNotEmpty(),
         shape = RoundedCornerShape(50),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (quiet) OrchardTheme.leafSoft else OrchardTheme.accent,
-            contentColor = if (quiet) OrchardTheme.leaf else OrchardTheme.accentInk,
+            containerColor = if (quiet) palette.leafSoft else palette.accent,
+            contentColor = if (quiet) palette.leaf else palette.accentInk,
         ),
         modifier = if (label.length <= 2) Modifier.width(44.dp) else Modifier,
     ) {
@@ -185,11 +215,43 @@ private fun ButtonView(
 }
 
 @Composable
+private fun FieldView(
+    element: ElementNode,
+    scope: Jv,
+    onChange: (List<ActionCall>, Jv, String) -> Unit,
+) {
+    val palette = LocalPalette.current
+    val value = prop(element, "value", scope).text()
+    val placeholder = prop(element, "placeholder", scope).text()
+    OutlinedTextField(
+        value = value,
+        onValueChange = { onChange(element.change, scope, it) },
+        placeholder = { Text(placeholder, color = palette.muted) },
+        singleLine = true,
+        textStyle = OrchardTheme.body.copy(color = palette.ink),
+        shape = RoundedCornerShape(12.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = palette.ink,
+            unfocusedTextColor = palette.ink,
+            cursorColor = palette.accent,
+            focusedBorderColor = palette.accent,
+            unfocusedBorderColor = palette.line,
+            focusedContainerColor = palette.surface,
+            unfocusedContainerColor = palette.surface,
+            focusedPlaceholderColor = palette.muted,
+            unfocusedPlaceholderColor = palette.muted,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
 private fun ListView(
     element: ElementNode,
     spec: Spec,
     scope: Jv,
     onPress: (List<ActionCall>, Jv) -> Unit,
+    onChange: (List<ActionCall>, Jv, String) -> Unit,
     seen: Set<String>,
 ) {
     val horizontal = prop(element, "direction", scope).str() == "horizontal"
@@ -202,14 +264,14 @@ private fun ListView(
         ) {
             rows.forEach { row ->
                 Column(Modifier.width(144.dp)) {
-                    Node(spec, template, row, onPress, seen)
+                    Node(spec, template, row, onPress, onChange, seen)
                 }
             }
         }
     } else {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
             rows.forEach { row ->
-                Node(spec, template, row, onPress, seen)
+                Node(spec, template, row, onPress, onChange, seen)
             }
         }
     }

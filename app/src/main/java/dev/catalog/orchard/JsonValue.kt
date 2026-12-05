@@ -68,3 +68,39 @@ fun Jv.Obj.writePath(path: String, value: Jv): Jv.Obj {
     }
     return write(this, 0)
 }
+
+fun Jv.pretty(): String = renderJson(0)
+
+private fun Jv.renderJson(level: Int): String = when (this) {
+    Jv.Nil -> "null"
+    is Jv.Str -> jsonString(v)
+    is Jv.Bool -> v.toString()
+    is Jv.Num -> if (v % 1.0 == 0.0) v.toLong().toString() else v.toString()
+    is Jv.Arr -> if (v.isEmpty()) "[]" else {
+        val pad = "  ".repeat(level + 1)
+        val end = "  ".repeat(level)
+        v.joinToString(prefix = "[\n", postfix = "\n$end]", separator = ",\n") { pad + it.renderJson(level + 1) }
+    }
+    is Jv.Obj -> if (v.isEmpty()) "{}" else {
+        val pad = "  ".repeat(level + 1)
+        val end = "  ".repeat(level)
+        v.entries.joinToString(prefix = "{\n", postfix = "\n$end}", separator = ",\n") { (key, value) ->
+            "$pad${jsonString(key)}: ${value.renderJson(level + 1)}"
+        }
+    }
+}
+
+private fun jsonString(value: String) = buildString {
+    append('"')
+    for (ch in value) {
+        when (ch) {
+            '\\' -> append("\\\\")
+            '"' -> append("\\\"")
+            '\n' -> append("\\n")
+            '\r' -> append("\\r")
+            '\t' -> append("\\t")
+            else -> append(ch)
+        }
+    }
+    append('"')
+}
