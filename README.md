@@ -25,6 +25,7 @@ Unknown primitives are skipped. Unknown actions are logged and that press stops.
 | `assets/specs` | Every page, as the JSON the server returns. The first four are catalog 3. The rest are catalog 4. |
 | `Scenarios.kt` | The list of examples. It names a start page. It does not contain a spec. |
 | `StageViewModel.kt` | The stack, flow state, and action handlers. |
+| `PRIMITIVES.md` | How the catalog should grow, and what it should refuse. |
 
 ## Open it
 
