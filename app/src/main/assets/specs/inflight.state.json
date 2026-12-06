@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "fig",
+      "name": "Black fig",
+      "image": "fig",
+      "saved": false,
+      "canSave": true,
+      "saveLabel": "Save",
+      "note": "On the counter"
+    }
+  ]
+}

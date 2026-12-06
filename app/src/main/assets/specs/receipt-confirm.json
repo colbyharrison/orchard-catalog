@@ -1,0 +1,61 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "total",
+        "note",
+        "place"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "Send the slip",
+        "style": "title"
+      }
+    },
+    "total": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/totalLabel"
+        },
+        "style": "title"
+      }
+    },
+    "note": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/note"
+        },
+        "style": "caption"
+      }
+    },
+    "place": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$state": "/placeLabel"
+        },
+        "style": "primary",
+        "enabled": {
+          "$state": "/canSubmit"
+        }
+      },
+      "on": {
+        "press": {
+          "action": "placeAndOpen"
+        }
+      }
+    }
+  }
+}

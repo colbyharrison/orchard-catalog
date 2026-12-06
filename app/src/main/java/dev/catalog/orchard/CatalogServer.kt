@@ -40,6 +40,22 @@ private val assetPages = mapOf(
     "saves" to ("specs/saves.json" to "specs/saves.state.json"),
     "order" to ("specs/order.json" to "specs/order.state.json"),
     "hold" to ("specs/hold.json" to "specs/hold.state.json"),
+    "themes" to ("specs/themes.json" to "specs/themes.state.json"),
+    "doors" to ("specs/doors.json" to "specs/doors.state.json"),
+    "doors-room" to ("specs/doors-room.json" to "specs/doors-room.state.json"),
+    "fruit-list" to ("specs/fruit-list.json" to "specs/fruit-list.state.json"),
+    "fruit-detail" to ("specs/fruit-detail.json" to "specs/fruit-detail.state.json"),
+    "counter" to ("specs/counter.json" to "specs/counter.state.json"),
+    "note" to ("specs/note.json" to "specs/note.state.json"),
+    "checkout-basket" to ("specs/checkout-basket.json" to "specs/checkout-basket.state.json"),
+    "checkout-details" to ("specs/checkout-details.json" to "specs/checkout-details.state.json"),
+    "checkout-confirm" to ("specs/checkout-confirm.json" to "specs/checkout-confirm.state.json"),
+    "inflight" to ("specs/inflight.json" to "specs/inflight.state.json"),
+    "inflight-aside" to ("specs/inflight-aside.json" to "specs/inflight-aside.state.json"),
+    "unknown" to ("specs/unknown.json" to "specs/unknown.state.json"),
+    "teams" to ("specs/teams.json" to "specs/teams.state.json"),
+    "receipt-confirm" to ("specs/receipt-confirm.json" to "specs/receipt-confirm.state.json"),
+    "receipt" to ("specs/receipt.json" to "specs/receipt.state.json"),
 )
 
 class CatalogServer(private val readAsset: (String) -> String) {
@@ -60,12 +76,9 @@ class CatalogServer(private val readAsset: (String) -> String) {
     }
 
     private fun read(id: String): PageRecord? {
-        val assets = assetPages[id]
-        if (assets != null) {
-            val spec = parseSpec(readAsset(assets.first))
-            val state = parseJson(readAsset(assets.second)) as? Jv.Obj ?: Jv.Obj(emptyMap())
-            return PageRecord(spec, state)
-        }
-        return scalePage(id)
+        val assets = assetPages[id] ?: return null
+        val spec = parseSpec(readAsset(assets.first))
+        val state = parseJson(readAsset(assets.second)) as? Jv.Obj ?: Jv.Obj(emptyMap())
+        return PageRecord(spec, state)
     }
 }

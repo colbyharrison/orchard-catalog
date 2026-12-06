@@ -1,0 +1,68 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "photo",
+        "name",
+        "price",
+        "blurb",
+        "back"
+      ]
+    },
+    "photo": {
+      "type": "Image",
+      "props": {
+        "image": {
+          "$state": "/image"
+        },
+        "frame": "hero"
+      }
+    },
+    "name": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/name"
+        },
+        "style": "title"
+      }
+    },
+    "price": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/price"
+        },
+        "style": "price"
+      }
+    },
+    "blurb": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/detail"
+        },
+        "style": "body"
+      }
+    },
+    "back": {
+      "type": "Button",
+      "props": {
+        "label": "Back",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "back"
+        }
+      }
+    }
+  }
+}

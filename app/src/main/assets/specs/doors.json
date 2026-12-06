@@ -1,0 +1,65 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "kicker",
+        "title",
+        "produce",
+        "checkout"
+      ]
+    },
+    "kicker": {
+      "type": "Text",
+      "props": {
+        "text": "Where to",
+        "style": "caption"
+      }
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "The market",
+        "style": "title"
+      }
+    },
+    "produce": {
+      "type": "Button",
+      "props": {
+        "label": "Produce",
+        "style": "primary"
+      },
+      "on": {
+        "press": {
+          "action": "navigate",
+          "params": {
+            "screen": "doors-room",
+            "name": "Produce"
+          }
+        }
+      }
+    },
+    "checkout": {
+      "type": "Button",
+      "props": {
+        "label": "Checkout",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "navigate",
+          "params": {
+            "screen": "doors-room",
+            "name": "Checkout"
+          }
+        }
+      }
+    }
+  }
+}

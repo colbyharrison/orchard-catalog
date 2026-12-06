@@ -1,0 +1,24 @@
+{
+  "lines": [
+    {
+      "id": "persimmon",
+      "name": "Persimmon",
+      "qty": 2,
+      "cents": 300,
+      "linePrice": "$6.00"
+    },
+    {
+      "id": "pear",
+      "name": "Bosc pear",
+      "qty": 1,
+      "cents": 250,
+      "linePrice": "$2.50"
+    }
+  ],
+  "totalLabel": "$8.50",
+  "name": "",
+  "error": "",
+  "note": "",
+  "placeLabel": "Place order",
+  "canSubmit": true
+}

@@ -1,0 +1,80 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "field",
+        "error",
+        "next",
+        "back"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "Who is this for",
+        "style": "title"
+      }
+    },
+    "field": {
+      "type": "Field",
+      "props": {
+        "value": {
+          "$state": "/name"
+        },
+        "placeholder": "Name"
+      },
+      "on": {
+        "change": {
+          "action": "setState",
+          "params": {
+            "path": "/name",
+            "value": {
+              "$input": true
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/error"
+        },
+        "style": "caption"
+      }
+    },
+    "next": {
+      "type": "Button",
+      "props": {
+        "label": "Review",
+        "style": "primary"
+      },
+      "on": {
+        "press": {
+          "action": "gateName"
+        }
+      }
+    },
+    "back": {
+      "type": "Button",
+      "props": {
+        "label": "Back",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "back"
+        }
+      }
+    }
+  }
+}

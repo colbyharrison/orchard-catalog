@@ -1,0 +1,96 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "produce",
+        "promo"
+      ]
+    },
+    "produce": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "sm",
+        "theme": "paper"
+      },
+      "children": [
+        "produceKicker",
+        "produceName"
+      ]
+    },
+    "produceKicker": {
+      "type": "Text",
+      "props": {
+        "text": "Produce",
+        "style": "caption"
+      }
+    },
+    "produceName": {
+      "type": "Text",
+      "props": {
+        "text": "Black fig",
+        "style": "title"
+      }
+    },
+    "promo": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "sm",
+        "theme": "night"
+      },
+      "children": [
+        "promoKicker",
+        "promoLine",
+        "promoButton",
+        "promoNote"
+      ]
+    },
+    "promoKicker": {
+      "type": "Text",
+      "props": {
+        "text": "Promo",
+        "style": "caption"
+      }
+    },
+    "promoLine": {
+      "type": "Text",
+      "props": {
+        "text": "Tonight only, the fig is cut.",
+        "style": "body"
+      }
+    },
+    "promoButton": {
+      "type": "Button",
+      "props": {
+        "label": "Remind me",
+        "style": "primary"
+      },
+      "on": {
+        "press": {
+          "action": "setState",
+          "params": {
+            "path": "/note",
+            "value": "Reminder kept on the device."
+          }
+        }
+      }
+    },
+    "promoNote": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/note"
+        },
+        "style": "caption"
+      }
+    }
+  }
+}

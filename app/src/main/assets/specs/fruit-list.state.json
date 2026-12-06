@@ -1,0 +1,25 @@
+{
+  "fruits": [
+    {
+      "id": "fig",
+      "name": "Black fig",
+      "image": "fig",
+      "detail": "Split open, almost jam.",
+      "price": "$4.50"
+    },
+    {
+      "id": "pear",
+      "name": "Bosc pear",
+      "image": "pear",
+      "detail": "Russet skin, crisp now.",
+      "price": "$2.50"
+    },
+    {
+      "id": "apple",
+      "name": "Honeycrisp",
+      "image": "apple",
+      "detail": "Loud crunch.",
+      "price": "$2.00"
+    }
+  ]
+}

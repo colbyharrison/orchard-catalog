@@ -1,0 +1,54 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "kicker",
+        "title",
+        "body",
+        "back"
+      ]
+    },
+    "kicker": {
+      "type": "Text",
+      "props": {
+        "text": "Department",
+        "style": "caption"
+      }
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/name"
+        },
+        "style": "title"
+      }
+    },
+    "body": {
+      "type": "Text",
+      "props": {
+        "text": "This screen did not contain the menu. It only received a name.",
+        "style": "body"
+      }
+    },
+    "back": {
+      "type": "Button",
+      "props": {
+        "label": "Back",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "back"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "list",
+        "look"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "One fig",
+        "style": "title"
+      }
+    },
+    "list": {
+      "type": "List",
+      "props": {
+        "direction": "vertical",
+        "data": {
+          "$state": "/items"
+        }
+      },
+      "children": [
+        "row"
+      ]
+    },
+    "row": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "sm",
+        "align": "center"
+      },
+      "children": [
+        "thumb",
+        "copy",
+        "save"
+      ]
+    },
+    "thumb": {
+      "type": "Image",
+      "props": {
+        "image": {
+          "$state": "/image"
+        },
+        "frame": "thumb"
+      }
+    },
+    "copy": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "sm",
+        "grow": true
+      },
+      "children": [
+        "name",
+        "note"
+      ]
+    },
+    "name": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/name"
+        },
+        "style": "body"
+      }
+    },
+    "note": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/note"
+        },
+        "style": "caption"
+      }
+    },
+    "save": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$state": "/saveLabel"
+        },
+        "style": "quiet",
+        "enabled": {
+          "$state": "/canSave"
+        }
+      },
+      "on": {
+        "press": {
+          "action": "saveItem",
+          "params": {
+            "id": {
+              "$state": "/id"
+            },
+            "name": {
+              "$state": "/name"
+            },
+            "saved": {
+              "$state": "/saved"
+            }
+          }
+        }
+      }
+    },
+    "look": {
+      "type": "Button",
+      "props": {
+        "label": "Look away",
+        "style": "primary"
+      },
+      "on": {
+        "press": {
+          "action": "navigate",
+          "params": {
+            "screen": "inflight-aside"
+          }
+        }
+      }
+    }
+  }
+}

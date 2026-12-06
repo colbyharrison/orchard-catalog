@@ -1,0 +1,72 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "field",
+        "error",
+        "send"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "Leave a note",
+        "style": "title"
+      }
+    },
+    "field": {
+      "type": "Field",
+      "props": {
+        "value": {
+          "$state": "/draft"
+        },
+        "placeholder": "For the stall"
+      },
+      "on": {
+        "change": {
+          "action": "setState",
+          "params": {
+            "path": "/draft",
+            "value": {
+              "$input": true
+            }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/error"
+        },
+        "style": "caption"
+      }
+    },
+    "send": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$state": "/sendLabel"
+        },
+        "style": "primary",
+        "enabled": {
+          "$state": "/canSend"
+        }
+      },
+      "on": {
+        "press": {
+          "action": "sendNote"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "badge",
+        "body",
+        "share"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "Still a screen",
+        "style": "title"
+      }
+    },
+    "badge": {
+      "type": "Badge",
+      "props": {
+        "text": "New"
+      }
+    },
+    "body": {
+      "type": "Text",
+      "props": {
+        "text": "If a newer spec arrives, this client leaves a hole instead of crashing.",
+        "style": "body"
+      }
+    },
+    "share": {
+      "type": "Button",
+      "props": {
+        "label": "Share",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "shareSheet"
+        }
+      }
+    }
+  }
+}

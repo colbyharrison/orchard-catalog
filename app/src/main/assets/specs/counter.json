@@ -1,0 +1,108 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "switcher",
+        "season",
+        "held"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "The counter",
+        "style": "title"
+      }
+    },
+    "switcher": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "sm",
+        "align": "center"
+      },
+      "children": [
+        "seasonTab",
+        "heldTab"
+      ]
+    },
+    "seasonTab": {
+      "type": "Button",
+      "props": {
+        "label": "In season",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "setTab",
+          "params": {
+            "tab": "season"
+          }
+        }
+      }
+    },
+    "heldTab": {
+      "type": "Button",
+      "props": {
+        "label": "Held",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "setTab",
+          "params": {
+            "tab": "held"
+          }
+        }
+      }
+    },
+    "season": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "sm",
+        "visible": {
+          "$state": "/showSeason"
+        }
+      },
+      "children": [
+        "seasonCopy"
+      ]
+    },
+    "seasonCopy": {
+      "type": "Text",
+      "props": {
+        "text": "Persimmons, figs, and pears. Still on the table.",
+        "style": "body"
+      }
+    },
+    "held": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "sm",
+        "visible": {
+          "$state": "/showHeld"
+        }
+      },
+      "children": [
+        "heldCopy"
+      ]
+    },
+    "heldCopy": {
+      "type": "Text",
+      "props": {
+        "text": "Nothing is held yet. This pile is the other local flag.",
+        "style": "body"
+      }
+    }
+  }
+}

@@ -22,9 +22,9 @@ Unknown primitives are skipped. Unknown actions are logged and that press stops.
 |---|---|
 | `CatalogRenderer.kt` | The switch. |
 | `CatalogServer.kt` | `request(catalog, page, args?, keepState?)`. |
-| `ScalePages.kt` | The ten later examples, built as specs. |
+| `assets/specs` | Every page, as the JSON the server returns. The first four are catalog 3. The rest are catalog 4. |
+| `Scenarios.kt` | The list of examples. It names a start page. It does not contain a spec. |
 | `StageViewModel.kt` | The stack, flow state, and action handlers. |
-| `assets/specs` | The first four pages. They are still catalog 3 and still render. |
 
 ## Open it
 

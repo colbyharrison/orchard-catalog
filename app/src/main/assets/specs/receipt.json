@@ -1,0 +1,54 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "kicker",
+        "title",
+        "note",
+        "back"
+      ]
+    },
+    "kicker": {
+      "type": "Text",
+      "props": {
+        "text": "Receipt",
+        "style": "caption"
+      }
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "Sent",
+        "style": "title"
+      }
+    },
+    "note": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/note"
+        },
+        "style": "body"
+      }
+    },
+    "back": {
+      "type": "Button",
+      "props": {
+        "label": "Back",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "back"
+        }
+      }
+    }
+  }
+}

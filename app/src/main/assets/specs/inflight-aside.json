@@ -1,0 +1,44 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "body",
+        "back"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "Looking away",
+        "style": "title"
+      }
+    },
+    "body": {
+      "type": "Text",
+      "props": {
+        "text": "The save is still on the screen underneath. Back will show whatever the mock decided.",
+        "style": "body"
+      }
+    },
+    "back": {
+      "type": "Button",
+      "props": {
+        "label": "Back",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "back"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md"
+      },
+      "children": [
+        "title",
+        "who",
+        "total",
+        "back"
+      ]
+    },
+    "title": {
+      "type": "Text",
+      "props": {
+        "text": "Review",
+        "style": "title"
+      }
+    },
+    "who": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/name"
+        },
+        "style": "body"
+      }
+    },
+    "total": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/totalLabel"
+        },
+        "style": "title"
+      }
+    },
+    "back": {
+      "type": "Button",
+      "props": {
+        "label": "Back",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "back"
+        }
+      }
+    }
+  }
+}

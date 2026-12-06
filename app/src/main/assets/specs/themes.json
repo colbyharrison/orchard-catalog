@@ -1,0 +1,106 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": {
+        "direction": "vertical",
+        "gap": "md",
+        "theme": {
+          "$state": "/theme"
+        }
+      },
+      "children": [
+        "kicker",
+        "name",
+        "photo",
+        "themes"
+      ]
+    },
+    "kicker": {
+      "type": "Text",
+      "props": {
+        "text": "Same spec",
+        "style": "caption"
+      }
+    },
+    "name": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$state": "/name"
+        },
+        "style": "title"
+      }
+    },
+    "photo": {
+      "type": "Image",
+      "props": {
+        "image": "persimmon",
+        "frame": "hero"
+      }
+    },
+    "themes": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "sm",
+        "align": "center"
+      },
+      "children": [
+        "paper",
+        "night",
+        "leaf"
+      ]
+    },
+    "paper": {
+      "type": "Button",
+      "props": {
+        "label": "Paper",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "setState",
+          "params": {
+            "path": "/theme",
+            "value": "paper"
+          }
+        }
+      }
+    },
+    "night": {
+      "type": "Button",
+      "props": {
+        "label": "Night",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "setState",
+          "params": {
+            "path": "/theme",
+            "value": "night"
+          }
+        }
+      }
+    },
+    "leaf": {
+      "type": "Button",
+      "props": {
+        "label": "Leaf",
+        "style": "quiet"
+      },
+      "on": {
+        "press": {
+          "action": "setState",
+          "params": {
+            "path": "/theme",
+            "value": "leaf"
+          }
+        }
+      }
+    }
+  }
+}
