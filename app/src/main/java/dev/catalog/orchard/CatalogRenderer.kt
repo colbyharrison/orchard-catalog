@@ -4,8 +4,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -70,6 +73,40 @@ private fun shown(element: ElementNode, scope: Jv): Boolean {
     return resolveValue(element.props.v.getValue("visible"), scope).bool() ?: true
 }
 
+private interface ParentScope {
+    fun Modifier.weighted(): Modifier
+}
+
+private class RowParent(private val row: RowScope) : ParentScope {
+    override fun Modifier.weighted(): Modifier = with(row) { this@weighted.weight(1f, fill = false) }
+}
+
+private class ColumnParent(private val column: ColumnScope) : ParentScope {
+    override fun Modifier.weighted(): Modifier = with(column) { this@weighted.weight(1f, fill = false) }
+}
+
+@Composable
+private fun ParentScope.emit(
+    element: ElementNode,
+    spec: Spec,
+    scope: Jv,
+    onPress: (List<ActionCall>, Jv) -> Unit,
+    onChange: (List<ActionCall>, Jv, String) -> Unit,
+    seen: Set<String>,
+) {
+    element.children.forEach { child ->
+        val childElement = spec.elements[child]
+        val grow = childElement != null && prop(childElement, "grow", scope).bool() == true
+        if (grow) {
+            Box(Modifier.weighted()) {
+                Node(spec, child, scope, onPress, onChange, seen)
+            }
+        } else {
+            Node(spec, child, scope, onPress, onChange, seen)
+        }
+    }
+}
+
 @Composable
 private fun StackView(
     element: ElementNode,
@@ -96,27 +133,23 @@ private fun StackView(
         }
         val centered = prop(element, "align", scope).str() == "center"
         val style = prop(element, "style", scope).str()
-        val grow = prop(element, "grow", scope).bool() == true
         val selected = style == "selected"
         val plain = style == "plain"
         val modifier = Modifier
-            .then(if (grow) Modifier.weight(1f) else Modifier.fillMaxWidth())
+            .fillMaxWidth()
             .then(if (themed) Modifier.clip(CardShape).background(palette.bg).padding(12.dp) else Modifier)
             .then(if (selected || plain) Modifier.clip(CardShape).padding(8.dp) else Modifier)
-        val children = @Composable {
-            element.children.forEach { child ->
-                Node(spec, child, scope, onPress, onChange, seen)
-            }
-        }
         if (element.press.isEmpty()) {
             if (horizontal) {
                 Row(
                     modifier = modifier,
                     horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment = if (centered) Alignment.CenterVertically else Alignment.Top,
-                ) { children() }
+                ) { RowParent(this).emit(element, spec, scope, onPress, onChange, seen) }
             } else {
-                Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+                Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(gap)) {
+                    ColumnParent(this).emit(element, spec, scope, onPress, onChange, seen)
+                }
             }
         } else {
             Button(
@@ -132,9 +165,11 @@ private fun StackView(
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(gap),
                         verticalAlignment = if (centered) Alignment.CenterVertically else Alignment.Top,
-                    ) { children() }
+                    ) { RowParent(this).emit(element, spec, scope, onPress, onChange, seen) }
                 } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(gap)) { children() }
+                    Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                        ColumnParent(this).emit(element, spec, scope, onPress, onChange, seen)
+                    }
                 }
             }
         }
@@ -164,7 +199,7 @@ private fun TextView(element: ElementNode, scope: Jv) {
         },
         maxLines = if (grow) 1 else Int.MAX_VALUE,
         overflow = TextOverflow.Ellipsis,
-        modifier = if (grow) Modifier.weight(1f) else Modifier,
+        modifier = if (grow) Modifier.fillMaxWidth() else Modifier,
     )
 }
 
