@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -53,13 +54,14 @@ private fun Node(
     onPress: (List<ActionCall>, Jv) -> Unit,
     onChange: (List<ActionCall>, Jv, String) -> Unit,
     seen: Set<String>,
+    spanWidth: Boolean = true,
 ) {
     if (id in seen) return
     val element = spec.elements[id] ?: return
     if (!shown(element, scope)) return
     val nextSeen = seen + id
     when (element.type) {
-        "Stack" -> StackView(element, spec, scope, onPress, onChange, nextSeen)
+        "Stack" -> StackView(element, spec, scope, onPress, onChange, nextSeen, spanWidth)
         "Text" -> TextView(element, scope)
         "Image" -> ImageView(element, scope)
         "Button" -> ButtonView(element, scope, onPress)
@@ -74,14 +76,17 @@ private fun shown(element: ElementNode, scope: Jv): Boolean {
 }
 
 private interface ParentScope {
+    val inRow: Boolean
     fun Modifier.weighted(): Modifier
 }
 
 private class RowParent(private val row: RowScope) : ParentScope {
+    override val inRow = true
     override fun Modifier.weighted(): Modifier = with(row) { this@weighted.weight(1f, fill = false) }
 }
 
 private class ColumnParent(private val column: ColumnScope) : ParentScope {
+    override val inRow = false
     override fun Modifier.weighted(): Modifier = with(column) { this@weighted.weight(1f, fill = false) }
 }
 
@@ -99,10 +104,10 @@ private fun ParentScope.emit(
         val grow = childElement != null && prop(childElement, "grow", scope).bool() == true
         if (grow) {
             Box(Modifier.weighted()) {
-                Node(spec, child, scope, onPress, onChange, seen)
+                Node(spec, child, scope, onPress, onChange, seen, spanWidth = true)
             }
         } else {
-            Node(spec, child, scope, onPress, onChange, seen)
+            Node(spec, child, scope, onPress, onChange, seen, spanWidth = !inRow)
         }
     }
 }
@@ -115,6 +120,7 @@ private fun StackView(
     onPress: (List<ActionCall>, Jv) -> Unit,
     onChange: (List<ActionCall>, Jv, String) -> Unit,
     seen: Set<String>,
+    spanWidth: Boolean,
 ) {
     val theme = prop(element, "theme", scope).str()
     val palette = when (theme) {
@@ -136,7 +142,7 @@ private fun StackView(
         val selected = style == "selected"
         val plain = style == "plain"
         val modifier = Modifier
-            .fillMaxWidth()
+            .then(if (spanWidth) Modifier.fillMaxWidth() else Modifier)
             .then(if (themed) Modifier.clip(CardShape).background(palette.bg).padding(12.dp) else Modifier)
             .then(if (selected || plain) Modifier.clip(CardShape).padding(8.dp) else Modifier)
         if (element.press.isEmpty()) {
@@ -235,17 +241,23 @@ private fun ButtonView(
     val quiet = prop(element, "style", scope).str() == "quiet"
     val enabledValue = element.props.v["enabled"]
     val enabled = if (enabledValue == null) true else resolveValue(enabledValue, scope).bool() != false
+    val icon = label.length <= 2
     Button(
         onClick = { onPress(element.press, scope) },
         enabled = enabled && element.press.isNotEmpty(),
         shape = RoundedCornerShape(50),
+        contentPadding = if (icon) PaddingValues(0.dp) else ButtonDefaults.ContentPadding,
         colors = ButtonDefaults.buttonColors(
             containerColor = if (quiet) palette.leafSoft else palette.accent,
             contentColor = if (quiet) palette.leaf else palette.accentInk,
         ),
-        modifier = if (label.length <= 2) Modifier.width(44.dp) else Modifier,
+        modifier = if (icon) Modifier.size(44.dp) else Modifier,
     ) {
-        Text(label)
+        Text(
+            text = label,
+            color = if (quiet) palette.leaf else palette.accentInk,
+            style = if (icon) OrchardTheme.title else OrchardTheme.body,
+        )
     }
 }
 
