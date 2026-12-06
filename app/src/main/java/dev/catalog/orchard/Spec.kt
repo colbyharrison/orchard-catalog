@@ -78,7 +78,7 @@ fun ActionCall.withInput(input: String) = ActionCall(
 )
 
 fun unknownTypes(spec: Spec): List<String> {
-    val known = setOf("Stack", "Text", "Image", "Button", "List", "Field")
+    val known = setOf("Stack", "Overlay", "Text", "Image", "Button", "List", "Field")
     return spec.elements.values.map { it.type }.filter { it !in known }.distinct()
 }
 

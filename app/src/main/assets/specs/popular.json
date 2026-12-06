@@ -15,15 +15,27 @@
       "children": ["card"]
     },
     "card": {
-      "type": "Stack",
-      "props": { "direction": "vertical", "gap": "sm", "style": "plain" },
-      "children": ["heart", "body"]
+      "type": "Overlay",
+      "children": ["body", "heart"],
+      "on": {
+        "press": {
+          "action": "navigate",
+          "params": {
+            "screen": "fruit-detail",
+            "name": { "$state": "/name" },
+            "image": { "$state": "/image" },
+            "detail": { "$state": "/detail" },
+            "price": { "$state": "/price" }
+          }
+        }
+      }
     },
     "heart": {
       "type": "Button",
       "props": {
         "label": { "$state": "/heart" },
-        "style": { "$state": "/heartStyle" }
+        "style": { "$state": "/heartStyle" },
+        "place": "topEnd"
       },
       "on": {
         "press": {
@@ -38,23 +50,11 @@
     "body": {
       "type": "Stack",
       "props": { "direction": "vertical", "gap": "sm" },
-      "children": ["photo", "name", "price"],
-      "on": {
-        "press": {
-          "action": "navigate",
-          "params": {
-            "screen": "fruit-detail",
-            "name": { "$state": "/name" },
-            "image": { "$state": "/image" },
-            "detail": { "$state": "/detail" },
-            "price": { "$state": "/price" }
-          }
-        }
-      }
+      "children": ["photo", "name", "price"]
     },
     "photo": {
       "type": "Image",
-      "props": { "image": { "$state": "/image" }, "frame": "card" }
+      "props": { "image": { "$state": "/image" }, "frame": "square" }
     },
     "name": {
       "type": "Text",

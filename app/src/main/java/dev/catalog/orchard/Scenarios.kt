@@ -25,5 +25,5 @@ val demoScenarios = listOf(
     Scenario("unknown", "Scale", "8 · Forward compatible", "A widget this build skips", "Badge is not in the catalog, and shareSheet is not a handler. The title and the note still render.", false, "unknown"),
     Scenario("teams", "Scale", "9 · Two teams, one screen", "Produce beside promo", "Each region names a theme. Neither team adds a primitive, and neither owns the screen.", false, "teams"),
     Scenario("receipt", "Scale", "10 · Navigate after the network", "Receipt, or stay", "The handler asks for the receipt page only after the mock accepts. Failure leaves you here.", true, "receipt-confirm"),
-    Scenario("popular", "Basics", "Carousel", "Popular", "A heart sits on each card. The rest of the card opens the detail page. Liking stays on the device.", false, "popular"),
+    Scenario("popular", "Basics", "Carousel", "Popular", "A heart sits on the photo. The rest of the card opens the detail page. Liking stays on the device.", false, "popular"),
 )

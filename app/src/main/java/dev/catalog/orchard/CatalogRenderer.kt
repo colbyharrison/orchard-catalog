@@ -2,6 +2,7 @@ package dev.catalog.orchard
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -62,6 +64,7 @@ private fun Node(
     val nextSeen = seen + id
     when (element.type) {
         "Stack" -> StackView(element, spec, scope, onPress, onChange, nextSeen, spanWidth)
+        "Overlay" -> OverlayView(element, spec, scope, onPress, onChange, nextSeen, spanWidth)
         "Text" -> TextView(element, scope)
         "Image" -> ImageView(element, scope)
         "Button" -> ButtonView(element, scope, onPress)
@@ -183,6 +186,51 @@ private fun StackView(
 }
 
 @Composable
+private fun OverlayView(
+    element: ElementNode,
+    spec: Spec,
+    scope: Jv,
+    onPress: (List<ActionCall>, Jv) -> Unit,
+    onChange: (List<ActionCall>, Jv, String) -> Unit,
+    seen: Set<String>,
+    spanWidth: Boolean,
+) {
+    // clickable, not a Button: a Button's content padding would shrink the photo under the heart.
+    val tappable = if (element.press.isNotEmpty()) {
+        Modifier.clickable { onPress(element.press, scope) }
+    } else {
+        Modifier
+    }
+    Box(
+        Modifier
+            .then(if (spanWidth) Modifier.fillMaxWidth() else Modifier)
+            .then(tappable),
+    ) {
+        element.children.forEach { child ->
+            val node = spec.elements[child] ?: return@forEach
+            if (!shown(node, scope)) return@forEach
+            val align = placeAlign(prop(node, "place", scope).str())
+            if (align == null) {
+                Node(spec, child, scope, onPress, onChange, seen, spanWidth)
+            } else {
+                Box(Modifier.align(align).padding(8.dp)) {
+                    Node(spec, child, scope, onPress, onChange, seen, spanWidth = false)
+                }
+            }
+        }
+    }
+}
+
+private fun placeAlign(place: String?): Alignment? = when (place) {
+    "topStart" -> Alignment.TopStart
+    "topEnd" -> Alignment.TopEnd
+    "bottomStart" -> Alignment.BottomStart
+    "bottomEnd" -> Alignment.BottomEnd
+    "center" -> Alignment.Center
+    else -> null
+}
+
+@Composable
 private fun TextView(element: ElementNode, scope: Jv) {
     val palette = LocalPalette.current
     val value = resolveValue(element.props.v["text"] ?: Jv.Nil, scope).text()
@@ -216,6 +264,7 @@ private fun ImageView(element: ElementNode, scope: Jv) {
     val modifier = when (frame) {
         "hero" -> Modifier.fillMaxWidth().height(220.dp).clip(CardShape)
         "thumb" -> Modifier.size(64.dp).clip(ThumbShape)
+        "square" -> Modifier.fillMaxWidth().aspectRatio(1f).clip(ThumbShape)
         else -> Modifier.fillMaxWidth().height(112.dp).clip(ThumbShape)
     }
     if (key.isEmpty()) {
