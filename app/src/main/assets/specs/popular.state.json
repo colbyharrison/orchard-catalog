@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "id": "fig",
+      "name": "Black fig",
+      "image": "fig",
+      "price": "$4.50",
+      "detail": "Split open, almost jam.",
+      "liked": false,
+      "heart": "♡",
+      "heartStyle": "quiet"
+    },
+    {
+      "id": "pear",
+      "name": "Bosc pear",
+      "image": "pear",
+      "price": "$2.50",
+      "detail": "Russet skin, crisp now.",
+      "liked": false,
+      "heart": "♡",
+      "heartStyle": "quiet"
+    },
+    {
+      "id": "apple",
+      "name": "Honeycrisp",
+      "image": "apple",
+      "price": "$2.00",
+      "detail": "Loud crunch.",
+      "liked": false,
+      "heart": "♡",
+      "heartStyle": "quiet"
+    },
+    {
+      "id": "orange",
+      "name": "Cara cara",
+      "image": "orange",
+      "price": "$3.00",
+      "detail": "Bitter peel, sweet inside.",
+      "liked": false,
+      "heart": "♡",
+      "heartStyle": "quiet"
+    },
+    {
+      "id": "persimmon",
+      "name": "Persimmon",
+      "image": "persimmon",
+      "price": "$3.00",
+      "detail": "Soft, and very sweet.",
+      "liked": true,
+      "heart": "♥",
+      "heartStyle": "primary"
+    }
+  ]
+}

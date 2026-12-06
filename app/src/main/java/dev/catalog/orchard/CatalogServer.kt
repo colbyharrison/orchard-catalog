@@ -56,6 +56,7 @@ private val assetPages = mapOf(
     "teams" to ("specs/teams.json" to "specs/teams.state.json"),
     "receipt-confirm" to ("specs/receipt-confirm.json" to "specs/receipt-confirm.state.json"),
     "receipt" to ("specs/receipt.json" to "specs/receipt.state.json"),
+    "popular" to ("specs/popular.json" to "specs/popular.state.json"),
 )
 
 class CatalogServer(private val readAsset: (String) -> String) {

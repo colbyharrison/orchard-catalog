@@ -111,6 +111,7 @@ class StageViewModel(app: Application) : AndroidViewModel(app) {
             "gateName" -> gateName(frameId, generation)
             "placeAndOpen" -> placeAndOpen(frameId, generation)
             "selectFruit" -> selectFruit(frameId, generation, params)
+            "likeItem" -> likeItem(frameId, generation, params)
             "saveItem" -> saveItem(frameId, generation, params)
             "changeQty" -> changeQty(frameId, generation, params)
             "placeOrder" -> placeOrder(frameId, generation)
@@ -326,6 +327,28 @@ class StageViewModel(app: Application) : AndroidViewModel(app) {
             )))
         }
         push("local", "selectFruit", "${params["name"]?.text() ?: id} · no request", true)
+    }
+
+    private fun likeItem(frameId: Int, generation: Int, params: Map<String, Jv>) {
+        if (generation != session) return
+        val id = params["id"]?.str() ?: return
+        val name = params["name"]?.text() ?: id
+        var now = false
+        write(frameId, generation) { state ->
+            val items = state.v["items"]?.arr() ?: return@write state
+            val next = items.map { item ->
+                val row = item.obj() ?: return@map item
+                if (row["id"]?.str() != id) return@map item
+                now = row["liked"]?.bool() != true
+                Jv.Obj(row + mapOf(
+                    "liked" to Jv.Bool(now),
+                    "heart" to Jv.Str(if (now) "♥" else "♡"),
+                    "heartStyle" to Jv.Str(if (now) "primary" else "quiet"),
+                ))
+            }
+            state.writePath("/items", Jv.Arr(next))
+        }
+        push("local", "likeItem", "$name · ${if (now) "liked" else "not liked"} · no request", true)
     }
 
     private suspend fun saveItem(frameId: Int, generation: Int, params: Map<String, Jv>) {

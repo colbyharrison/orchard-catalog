@@ -1,0 +1,68 @@
+{
+  "catalogVersion": 4,
+  "root": "screen",
+  "elements": {
+    "screen": {
+      "type": "Stack",
+      "props": { "direction": "vertical", "gap": "md" },
+      "children": ["kicker", "title", "list"]
+    },
+    "kicker": { "type": "Text", "props": { "text": "This week", "style": "caption" } },
+    "title": { "type": "Text", "props": { "text": "Popular", "style": "title" } },
+    "list": {
+      "type": "List",
+      "props": { "direction": "horizontal", "data": { "$state": "/items" } },
+      "children": ["card"]
+    },
+    "card": {
+      "type": "Stack",
+      "props": { "direction": "vertical", "gap": "sm", "style": "plain" },
+      "children": ["heart", "body"]
+    },
+    "heart": {
+      "type": "Button",
+      "props": {
+        "label": { "$state": "/heart" },
+        "style": { "$state": "/heartStyle" }
+      },
+      "on": {
+        "press": {
+          "action": "likeItem",
+          "params": {
+            "id": { "$state": "/id" },
+            "name": { "$state": "/name" }
+          }
+        }
+      }
+    },
+    "body": {
+      "type": "Stack",
+      "props": { "direction": "vertical", "gap": "sm" },
+      "children": ["photo", "name", "price"],
+      "on": {
+        "press": {
+          "action": "navigate",
+          "params": {
+            "screen": "fruit-detail",
+            "name": { "$state": "/name" },
+            "image": { "$state": "/image" },
+            "detail": { "$state": "/detail" },
+            "price": { "$state": "/price" }
+          }
+        }
+      }
+    },
+    "photo": {
+      "type": "Image",
+      "props": { "image": { "$state": "/image" }, "frame": "card" }
+    },
+    "name": {
+      "type": "Text",
+      "props": { "text": { "$state": "/name" } }
+    },
+    "price": {
+      "type": "Text",
+      "props": { "text": { "$state": "/price" }, "style": "price" }
+    }
+  }
+}

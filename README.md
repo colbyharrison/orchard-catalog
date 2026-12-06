@@ -36,6 +36,7 @@ Back does not ask again. Changing a quantity does not ask at all. "Fail next req
 | A widget this build skips | `unknown` | `Badge` is not in the catalog. The title still renders. |
 | Produce beside promo | `teams` | Two theme regions. Neither team adds a primitive. |
 | Receipt, or stay | `receipt-confirm` | The next page is requested only after the mock accepts. |
+| Popular | `popular` | Each card has a heart. The rest of the card opens the detail page. Liking stays on the device. |
 
 ## Primitives
 
@@ -116,6 +117,7 @@ The spec names an action. The host runs it. Loading is not a primitive. A page r
 | `back` | Pops the frame. No request. |
 | `setTab` | Stamps which pile is visible. Not a route. |
 | `selectFruit` | Rewrites the selected card and the detail. No request. |
+| `likeItem` | Flips the heart on that card. No request. |
 | `changeQty` | Updates a line and the total. No request. |
 | `saveItem` | Shows the new label immediately, then the mock confirms it or the handler rolls it back. |
 | `sendNote` | An empty field never calls. Otherwise the label becomes Sending. |
