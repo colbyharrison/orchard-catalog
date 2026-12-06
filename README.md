@@ -2,7 +2,7 @@
 
 A native Android demo of a server-driven screen. Jetpack Compose draws JSON. It does not know what a fruit stand or a checkout flow is. Those are pages.
 
-Open this folder in Android Studio and run `app` on a device or emulator. Catalog version is 4. minSdk 26. The list names every example and the line under each name is what that screen shows. Tap one. The phone draws that spec under the list, then the `CatalogServer.request` that produced the page, and a log of what ran. `CatalogServer` is a class in the app, with a short delay. It is not an HTTP server.
+Open this folder in Android Studio and run `app` on a device or emulator. Catalog version is 4. minSdk 26. The first page names every example and the line under each name is what that screen shows. Tap one and that example opens on its own page: the spec, the `CatalogServer.request` that produced it, and a log of what ran. Examples returns to the list. `CatalogServer` is a class in the app, with a short delay. It is not an HTTP server.
 
 Fruit photos are in `app/src/main/assets/fruits`.
 
