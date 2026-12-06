@@ -1,6 +1,6 @@
 # Growing the catalog
 
-The catalog is `Stack`, `Text`, `Image`, `Button`, `List`, and `Field`. This note is about how that set should grow. None of the additions below are in this build.
+The catalog is `Stack`, `Overlay`, `Text`, `Image`, `Button`, `List`, and `Field`. This note is about how that set should grow. Grid, Choice, and Slot are not in this build.
 
 Most product screens still fit. The gaps are not another card style. They are layout the boxes cannot express, input `Field` cannot express, and things that should never be a primitive.
 
@@ -38,7 +38,7 @@ Navigation, sheets that are really routes, themes, pull-to-refresh, and loading 
 - **Rules in the JSON.** Review stays disabled until the name is non-empty because `gateName` is Kotlin. The spec cannot say that. Keep it that way.
 - **Inline rich text.** One `Text` node is one style. A sentence with one bold price is two nodes, or it is not expressible.
 - **Empty and error branches, unless the handler stamps a boolean.** A list has one template. A mixed feed (header, fruit, promo, fruit) needs `Choice`, or the server splits the data.
-- **Overlays.** Nothing floats. A menu anchored to a button, a scrim, or a toast is host chrome or a `Slot`, not a child of a `Stack`.
+- **Menus and chrome.** A child pinned to a corner of a sibling is an `Overlay`. A menu anchored to a button, a scrim, or a toast is still host chrome or a `Slot`, not a child of an `Overlay`.
 - **Anything with its own lifecycle** (map, video, camera) unless that client build registered a `Slot` for it.
 
 The catalog grows by a prop, then by `Grid` and `Choice`, and only then by a named `Slot`. It should not grow a widget every time a team has a new screen.

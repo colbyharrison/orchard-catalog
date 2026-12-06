@@ -40,7 +40,7 @@ Back does not ask again. Changing a quantity does not ask at all. "Fail next req
 
 ## Primitives
 
-The renderer switches on `type`. These six are the catalog. Any other type is skipped and named on screen. A press whose action this build does not handle is logged, and that press stops.
+The renderer switches on `type`. These seven are the catalog. Any other type is skipped and named on screen. A press whose action this build does not handle is logged, and that press stops.
 
 A prop is a literal or `{ "$state": "/path" }`. Inside a `List`, the path is read from that row. `{ "$input": true }` is the text just typed, and only means something on `on.change`.
 
@@ -61,6 +61,15 @@ A row or a column.
 | `style` | `plain` or `selected`. Draws a card. `selected` fills it. |
 | `on.press` | When present, the whole stack is tappable. |
 
+### Overlay
+
+Children share one box. A child with no `place` is drawn in order and sets the size. A later child with `place` is drawn on top of that box. A press on the child on top does not press the child underneath.
+
+| Prop | Values |
+|---|---|
+| `place` | On a child: `topStart`, `topEnd`, `bottomStart`, `bottomEnd`, or `center`. Omitted means the child stays in the back layer. |
+| `on.press` | When present, the box behind the placed children is tappable. |
+
 ### Text
 
 | Prop | Values |
@@ -73,7 +82,7 @@ A row or a column.
 | Prop | Values |
 |---|---|
 | `image` | A file name without the extension. `fig` loads `fruits/fig.jpg`. An empty key draws a blank block. |
-| `frame` | `hero`, `thumb`, or `card` (default). |
+| `frame` | `hero`, `thumb`, `card` (default), or `square`. `square` is as wide as the parent and equally tall. |
 
 ### Button
 
