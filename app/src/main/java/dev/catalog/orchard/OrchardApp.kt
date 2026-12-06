@@ -2,7 +2,7 @@ package dev.catalog.orchard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,20 +12,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 object OrchardTheme {
     val bg = PaperPalette.bg
@@ -48,50 +60,47 @@ fun OrchardApp(model: StageViewModel = viewModel()) {
     val skipped = top?.let { unknownTypes(it.spec) }.orEmpty()
     val request = model.inflight ?: model.finished?.request
     val pageId = model.inflight?.page ?: top?.page ?: scenario.start
+    val scroll = rememberScrollState()
+    var stageTop by remember { mutableIntStateOf(0) }
+    var picked by remember { mutableStateOf(false) }
+    LaunchedEffect(model.scenarioId) {
+        if (picked) {
+            // The next spec arrives after the tap. Wait until the page is tall enough to put that demo at the top.
+            withTimeoutOrNull(700) {
+                snapshotFlow { scroll.maxValue }.filter { stageTop == 0 || it >= stageTop }.first()
+            }
+            scroll.animateScrollTo(stageTop)
+        }
+        picked = true
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(OrchardTheme.bg)
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scroll)
             .padding(horizontal = 20.dp, vertical = 28.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text("Catalog $CLIENT_CATALOG", color = OrchardTheme.leaf, style = OrchardTheme.caption)
         Text("Orchard", color = OrchardTheme.ink, style = OrchardTheme.title)
         Text(
-            "The request names the catalog this client speaks, the page, and the arguments that page fills in. keepState means the host already has the data.",
+            "Every demo is listed below. The line under the name is what that screen shows.",
             color = OrchardTheme.muted,
             style = OrchardTheme.body,
         )
-        Row(
-            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            model.scenarios.forEachIndexed { index, item ->
-                val selected = item.id == model.scenarioId
-                val showGroup = index == 0 || model.scenarios[index - 1].group != item.group
-                if (showGroup) {
-                    Text(item.group, color = OrchardTheme.muted, style = OrchardTheme.caption)
-                }
-                Button(
-                    onClick = { model.show(item.id) },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (selected) OrchardTheme.ink else OrchardTheme.surface,
-                        contentColor = if (selected) OrchardTheme.surface else OrchardTheme.ink,
-                    ),
-                ) {
-                    Column {
-                        Text(item.kicker, color = if (selected) OrchardTheme.line else OrchardTheme.muted, style = OrchardTheme.caption)
-                        Text(item.title)
-                    }
-                }
+        model.scenarios.groupBy { it.group }.forEach { (group, items) ->
+            Text(group, color = OrchardTheme.ink, fontWeight = FontWeight.SemiBold, style = OrchardTheme.body)
+            items.forEach { item ->
+                DemoRow(item, selected = item.id == model.scenarioId, onOpen = { model.show(item.id) })
             }
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .onGloballyPositioned { coords ->
+                    val parent = coords.parentLayoutCoordinates
+                    stageTop = if (parent == null) 0 else parent.localPositionOf(coords, Offset.Zero).y.toInt()
+                }
                 .border(1.dp, OrchardTheme.line, RoundedCornerShape(20.dp))
                 .background(OrchardTheme.surface, RoundedCornerShape(20.dp))
                 .padding(20.dp),
@@ -99,6 +108,8 @@ fun OrchardApp(model: StageViewModel = viewModel()) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(scenario.kicker, color = OrchardTheme.leaf, style = OrchardTheme.caption)
+                    Text(scenario.title, color = OrchardTheme.ink, style = OrchardTheme.body, fontWeight = FontWeight.SemiBold)
                     Text(scenario.summary, color = OrchardTheme.muted, style = OrchardTheme.body)
                     Text(
                         "catalog $CLIENT_CATALOG · page $pageId",
@@ -204,5 +215,23 @@ fun OrchardApp(model: StageViewModel = viewModel()) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DemoRow(item: Scenario, selected: Boolean, onOpen: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, if (selected) OrchardTheme.leaf else OrchardTheme.line, RoundedCornerShape(16.dp))
+            .background(if (selected) PaperPalette.leafSoft else OrchardTheme.surface, RoundedCornerShape(16.dp))
+            .clickable(onClick = onOpen)
+            .semantics { this.selected = selected }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(item.kicker, color = OrchardTheme.leaf, style = OrchardTheme.caption)
+        Text(item.title, color = OrchardTheme.ink, style = OrchardTheme.body, fontWeight = FontWeight.SemiBold)
+        Text(item.summary, color = OrchardTheme.muted, style = OrchardTheme.body)
     }
 }

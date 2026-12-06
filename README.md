@@ -2,7 +2,7 @@
 
 A native Android demo of a server-driven screen. Jetpack Compose draws JSON. It does not know what a fruit stand or a checkout flow is. Those are pages.
 
-Open this folder in Android Studio and run `app` on a device or emulator. Catalog version is 4. minSdk 26. Pick an example. The phone draws the spec. Under it, the app shows the `CatalogServer.request` that produced the page, and a log of what ran. `CatalogServer` is a class in the app, with a short delay. It is not an HTTP server.
+Open this folder in Android Studio and run `app` on a device or emulator. Catalog version is 4. minSdk 26. The list names every example and the line under each name is what that screen shows. Tap one. The phone draws that spec under the list, then the `CatalogServer.request` that produced the page, and a log of what ran. `CatalogServer` is a class in the app, with a short delay. It is not an HTTP server.
 
 Fruit photos are in `app/src/main/assets/fruits`.
 
@@ -26,6 +26,7 @@ Back does not ask again. Changing a quantity does not ask at all. "Fail next req
 | Save a fruit | `saves` | The label flips immediately. The mock confirms it, or the handler rolls it back. |
 | Order slip | `order` | Quantities stay on the device. Place order is the only call. |
 | Hold a fig | `hold` | One press runs two `setState` actions. Nothing is in flight. |
+| Popular | `popular` | Each card has a heart on the photo. The rest of the card opens the detail page. Liking stays on the device. |
 | Three stalls, one card | `themes` | A theme token. The button primitive does not change. |
 | Department doors | `doors` | Navigate asks for a page. Back does not. |
 | Open a fruit | `fruit-list` | The detail page has no list. The tapped row is copied on as `args`. |
@@ -36,7 +37,6 @@ Back does not ask again. Changing a quantity does not ask at all. "Fail next req
 | A widget this build skips | `unknown` | `Badge` is not in the catalog. The title still renders. |
 | Produce beside promo | `teams` | Two theme regions. Neither team adds a primitive. |
 | Receipt, or stay | `receipt-confirm` | The next page is requested only after the mock accepts. |
-| Popular | `popular` | Each card has a heart. The rest of the card opens the detail page. Liking stays on the device. |
 
 ## Primitives
 
